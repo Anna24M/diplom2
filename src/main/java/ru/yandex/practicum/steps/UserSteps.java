@@ -6,9 +6,7 @@ import io.restassured.response.Response;
 import io.restassured.response.ValidatableResponse;
 import org.apache.commons.lang3.RandomStringUtils;
 import ru.yandex.practicum.models.User;
-
-import java.util.HashMap;
-import java.util.Map;
+import ru.yandex.practicum.models.UserCredentials;
 
 import static config.RestConfig.*;
 import static io.restassured.RestAssured.given;
@@ -18,14 +16,11 @@ public class UserSteps {
 
     @Step("Создание пользователя")
     public ValidatableResponse createUser(User user) {
-        Map<String, String> requestBody = new HashMap<>();
-        requestBody.put("email", user.getEmail());
-        requestBody.put("password", user.getPassword());
-        requestBody.put("name", user.getFirstName());
-
+        // Используем сериализацию объекта
+        UserCredentials credentials = UserCredentials.from(user);
         return given()
                 .contentType(ContentType.JSON)
-                .body(requestBody)
+                .body(credentials)
                 .when()
                 .post(REGISTER_USER)
                 .then();
@@ -33,13 +28,11 @@ public class UserSteps {
 
     @Step("Логин пользователя")
     public ValidatableResponse loginUser(User user) {
-        Map<String, String> requestBody = new HashMap<>();
-        requestBody.put("email", user.getEmail());
-        requestBody.put("password", user.getPassword());
-
+        // Используем сериализацию объекта
+        UserCredentials credentials = UserCredentials.from(user);
         return given()
                 .contentType(ContentType.JSON)
-                .body(requestBody)
+                .body(credentials)
                 .when()
                 .post(USER_LOGIN)
                 .then();
@@ -56,7 +49,7 @@ public class UserSteps {
 
     @Step("Создание пользователя с рандомными данными")
     public User createRandomUser() {
-        String randomPart = RandomStringUtils.randomAlphabetic(6).toLowerCase();//добавил только нижний регистр чтобы обойти баг
+        String randomPart = RandomStringUtils.randomAlphabetic(6).toLowerCase();
         String email = "user" + randomPart + "@example.com";
         String password = RandomStringUtils.randomAlphabetic(8);
         String name = "user" + randomPart;

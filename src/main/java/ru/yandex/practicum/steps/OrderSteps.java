@@ -4,10 +4,10 @@ import io.qameta.allure.Step;
 import io.restassured.http.ContentType;
 import io.restassured.response.Response;
 import io.restassured.response.ValidatableResponse;
+import ru.yandex.practicum.models.Order;
 import ru.yandex.practicum.models.User;
 
 import java.util.Arrays;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -35,7 +35,7 @@ public class OrderSteps {
                 .collect(Collectors.toMap(
                         ing -> (String) ing.get("type"),
                         ing -> (String) ing.get("_id"),
-                        (existing, replacement) -> existing // оставить первый
+                        (existing, replacement) -> existing
                 ));
 
         return Arrays.asList(
@@ -45,24 +45,26 @@ public class OrderSteps {
         );
     }
 
-    @Step("Создание заказа с авторизацией ")
+    @Step("Создание заказа с авторизацией")
     public ValidatableResponse createOrderWithAuth(User user, List<String> ingredients) {
-        Map<String, Object> requestBody = new HashMap<>();
-        requestBody.put("ingredients", ingredients);
+        // Используем сериализацию объекта Order
+        Order order = new Order(ingredients);
         return given()
                 .contentType(ContentType.JSON)
                 .header("Authorization", user.getAccessToken())
-                .body(requestBody)
+                .body(order)
                 .when()
                 .post(CREATE_ORDER)
                 .then();
     }
 
-    @Step("Создание заказа без авторизации ")
+    @Step("Создание заказа без авторизации")
     public ValidatableResponse createOrderWithoutAuth(List<String> ingredients) {
+        // Используем сериализацию объекта Order
+        Order order = new Order(ingredients);
         return given()
                 .contentType(ContentType.JSON)
-                .body(Map.of("ingredients", ingredients))
+                .body(order)
                 .when()
                 .post(CREATE_ORDER)
                 .then();
